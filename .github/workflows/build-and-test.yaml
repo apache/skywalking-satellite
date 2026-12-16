@@ -38,7 +38,7 @@ jobs:
           submodules: true
       - name: Check License
         if: matrix.runner == 'ubuntu'
-        uses: apache/skywalking-eyes/header@69f34abb75ec4e414b593ac3f34228b60e33f97b
+        uses: apache/skywalking-eyes/header@a196742f472feaffafea537ce5a2a4c3c53a8de4 # v0.9.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Check Dependencies License
@@ -52,6 +52,13 @@ jobs:
         uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go-version }}
+      # Windows images from 20261207 no longer ship unzip with Git for Windows
+      # (actions/runner-images#15504). `make deps` installs golangci-lint with
+      # its install.sh, which extracts the Windows release with unzip.
+      - name: Install unzip
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install unzip --version 6.0.0.20250209 --yes --no-progress
       - name: Get dependencies
         run: make deps
       - name: Lint
