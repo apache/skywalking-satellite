@@ -22,8 +22,12 @@
 BASE_DIR=$1
 BIN_DIR=$2
 
-if ! command -v istioctl &> /dev/null; then
+# The e2e cases apply the bookinfo samples from this release, so download it
+# even when istioctl is already installed.
+if [ ! -d $BASE_DIR/istioctl/istio-$ISTIO_VERSION ]; then
   mkdir -p $BASE_DIR/istioctl && cd $BASE_DIR/istioctl
   curl -L https://istio.io/downloadIstio | sh -
-  cp istio-$ISTIO_VERSION/bin/istioctl $BIN_DIR
+fi
+if ! command -v istioctl &> /dev/null; then
+  cp $BASE_DIR/istioctl/istio-$ISTIO_VERSION/bin/istioctl $BIN_DIR
 fi
